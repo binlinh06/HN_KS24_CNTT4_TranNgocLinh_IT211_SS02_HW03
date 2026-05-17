@@ -1,0 +1,82 @@
+1. Vai trò của HTTP Status Codes trong REST API
+
+HTTP Status Code giúp:
+
+client biết request thành công hay thất bại
+xác định nguyên nhân lỗi
+xử lý logic phù hợp ở frontend/mobile
+Một số status code quan trọng
+Status Code	Ý nghĩa
+200 OK	Thành công
+201 Created	Tạo mới thành công
+204 No Content	Xóa thành công, không có dữ liệu trả về
+400 Bad Request	Request sai
+404 Not Found	Không tìm thấy tài nguyên
+500 Internal Server Error	Lỗi server
+2. Vì sao trả về null là vấn đề?
+
+Ví dụ code sai:
+
+@GetMapping("/{id}")
+public Item getItem(@PathVariable Long id) {
+    return null;
+}
+Hậu quả
+
+Client không biết:
+
+item không tồn tại
+server lỗi
+dữ liệu rỗng hợp lệ
+
+Frontend phải:
+
+tự đoán lỗi
+kiểm tra nhiều trường hợp
+khó debug
+Ví dụ đúng
+return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+
+Khi đó:
+
+client nhận rõ HTTP 404
+frontend có thể:
+hiện "Không tìm thấy sản phẩm"
+redirect
+retry
+log lỗi đúng cách
+3. Vì sao cần Jackson Dataformat XML?
+
+Mặc định Spring Boot:
+
+serialize object sang JSON bằng Jackson JSON.
+
+Nhưng để hỗ trợ XML:
+
+<Item>
+    <id>1</id>
+    <name>Milk</name>
+</Item>
+
+Spring cần thư viện:
+
+jackson-dataformat-xml
+
+Dependency này giúp:
+
+chuyển object Java ↔ XML
+hỗ trợ Content Negotiation
+4. Content Negotiation là gì?
+
+Client quyết định định dạng dữ liệu thông qua header:
+
+Accept: application/json
+
+hoặc:
+
+Accept: application/xml
+
+Spring Boot sẽ tự:
+
+chọn JSON/XML
+serialize dữ liệu phù hợp.
